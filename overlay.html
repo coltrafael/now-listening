@@ -3,29 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>Overlay Spotify</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  /* ===== EDITE AQUI ===== */
+  /* Valores padrão. Em geral você muda tudo pela página config.html (ou por parâmetros na URL). */
   :root{
     --font:'Poppins',system-ui,sans-serif;
-    --bg:#121212;
-    --text:#fff;
-    --accent:#5d00bb;   /* barra de progresso (muda com a capa) */
-    --dot:#e89c5a;      /* pontinho do disco (muda com a capa) */
-    --track:#fff;       /* trilho da barra */
-    --radius:8px;
-    --w:400px;          /* tamanho base; o overlay escala sozinho pro OBS */
-    --h:32px;
-    --font-size:14px;
+    --bg:#121212; --text:#fff; --accent:#5d00bb; --dot:#e89c5a; --track:#fff;
+    --radius:8px; --fs:14px;
   }
-  /* ======================= */
   html,body{margin:0;height:100%;background:transparent;overflow:hidden}
   #stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   #scale{flex:none}
   #bar{
     position:relative;width:var(--w);height:var(--h);border-radius:var(--radius);overflow:hidden;
-    background:var(--bg);color:var(--text);font:var(--font-size)/1 var(--font);
+    background:var(--bg);color:var(--text);font:var(--fs)/1.25 var(--font);
     --from:scale(.92);opacity:0;filter:blur(6px);transform:var(--from);
     transition:opacity .6s,filter .6s,transform .7s cubic-bezier(.2,.8,.2,1);
   }
@@ -34,23 +24,46 @@
   body[data-anim=pop] #bar{--from:scale(.5)}
   #bg{position:absolute;inset:-50%;background:center/cover;filter:blur(15px) brightness(35%);display:none}
   body[data-blur="1"] #bg{display:block}
-  #row{position:relative;height:100%;display:flex;align-items:center;gap:12px;padding:0 12px 0 4px;box-sizing:border-box}
-  #disc{position:relative;width:24px;height:24px;flex:none;animation:spin 6s linear infinite}
-  #disc.still{animation-play-state:paused}
-  body[data-spin="0"] #disc{animation:none}
+  #row{position:relative;height:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 12px 0 4px}
+  #disc{position:relative;flex:none;width:var(--cs,24px);height:var(--cs,24px);animation:spin 6s linear infinite}
+  #disc.still,body[data-spin="0"] #disc{animation-play-state:paused}
   #cover{position:absolute;inset:0;border-radius:50%;background:center/cover;
     -webkit-mask-image:radial-gradient(circle,transparent 5.5%,#000 5.5%);mask-image:radial-gradient(circle,transparent 5.5%,#000 5.5%)}
   #dot{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:50%;background:var(--dot);transition:background .6s}
   #mq{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-  #mq p{margin:0;display:inline-flex;align-items:center;gap:8px}
-  #mq p.roll{animation:roll var(--t,8s) linear infinite alternate}
+  #line{margin:0;display:inline-flex;align-items:center;gap:8px}
+  #line.roll{animation:roll var(--t,8s) linear infinite alternate}
   #t{font-weight:700}
   #prog{flex:none;width:96px;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
-  body[data-bar="0"] #prog{display:none}
   #fill{display:block;height:100%;width:0;min-width:9px;border-radius:4px;background:var(--accent);transition:width .3s linear,background .6s}
+  body[data-bar="0"] #prog,body[data-disc="0"] #disc{display:none}
+
+  /* skin cartao e vinil: capa à esquerda, texto e barra à direita */
+  body[data-skin=cartao],body[data-skin=vinil]{--pad:10px}
+  body[data-skin=cartao] #row,body[data-skin=vinil] #row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"c t" "c p";column-gap:14px;row-gap:8px;align-content:center;padding:10px 16px 10px 10px}
+  body[data-disc="0"] #row{grid-template-columns:1fr;grid-template-areas:"t" "p";padding-left:16px}
+  body[data-skin=cartao] #disc,body[data-skin=vinil] #disc{grid-area:c}
+  body[data-skin=cartao] #mq,body[data-skin=vinil] #mq{grid-area:t;align-self:end}
+  body[data-skin=cartao] #prog,body[data-skin=vinil] #prog{grid-area:p;width:100%;height:6px;align-self:start}
+  body[data-skin=cartao] #line,body[data-skin=vinil] #line{flex-direction:column;align-items:flex-start;gap:2px}
+  body[data-skin=cartao] #line>span:first-of-type,body[data-skin=vinil] #line>span:first-of-type{display:none}
+  body[data-skin=cartao] #t,body[data-skin=vinil] #t{font-size:1.2em}
+  body[data-skin=cartao] #a,body[data-skin=vinil] #a{opacity:.75}
+  body[data-skin=cartao]{--cs:68px}
+  body[data-skin=vinil]{--cs:76px}
+  body[data-skin=cartao] #disc{animation:none}
+  body[data-skin=cartao] #cover{border-radius:12px;-webkit-mask-image:none;mask-image:none}
+  body[data-skin=cartao] #dot{display:none}
+
+  /* skin minimal: só texto e uma linha fina de progresso */
+  body[data-skin=minimal] #disc{display:none}
+  body[data-skin=minimal] #row{padding:0 14px}
+  body[data-skin=minimal] #prog{position:absolute;left:0;right:0;bottom:0;width:auto;height:3px;border-radius:0}
+  body[data-skin=minimal] #fill{border-radius:0}
+
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes roll{0%,10%{transform:none}90%,100%{transform:translateX(var(--shift))}}
-  @media (prefers-reduced-motion:reduce){#bar{transition:none}#disc,#mq p.roll{animation:none}}
+  @media (prefers-reduced-motion:reduce){#bar{transition:none}#disc,#line.roll{animation:none}}
 </style>
 <style id="custom">
   /* Seu CSS extra aqui. Ex.: #bar{border:2px solid var(--accent)} */
@@ -69,35 +82,43 @@
 </div></div>
 
 <script>
-/* Opções por URL (some a elas ao link gerado):
-   poll=3        segundos entre consultas ao Spotify
-   hide=1|0      esconder quando pausado/parado (padrão 1)   delay=3  segundos até esconder
-   onchange=1    aparecer só na troca de música              time=8   segundos visível
-   anim=fade|slide|pop     spin=0 (disco parado)   bar=0 (sem barra)   blur=1 (fundo com a capa, pesa na GPU)
-   color=ff0066  cor fixa (desliga a cor da capa)   bg=000000   text=ffffff
-   scale=1.5     escala fixa (padrão: automática)   nt=... na=...  textos de "nada tocando" */
+/* Parâmetros de URL (a página config.html monta isso pra você):
+   skin=compact|cartao|vinil|minimal   bar=0   disc=0   spin=0   font=Nome do Google Fonts
+   bg= text= accent= dot= track= (hex sem #)   color= (cor fixa p/ accent e dot)   radius=8   fs=14
+   anim=fade|slide|pop   hide=0   delay=3   onchange=1   time=8   blur=1   scale=1.5   poll=3   nt= na=   demo=1 */
 const q = new URLSearchParams(location.search);
 const num = (k, d) => { const v = parseFloat(q.get(k)); return isNaN(v) ? d : v; };
-const CID = q.get('c'), KEY = 'rt:' + CID;
+const hex = v => /^[0-9a-f]{3,8}$/i.test(v || '') ? '#' + v : null;
+const CID = q.get('c'), KEY = 'rt:' + CID, DEMO = q.get('demo') === '1';
 const POLL = Math.max(1, num('poll', 3)) * 1000;
 const HIDE = q.get('hide') !== '0', DELAY = num('delay', 3);
-const ONCHANGE = q.get('onchange') === '1', TIME = num('time', 8);
-const FIXED = q.get('color'), SCALE = num('scale', 0);
+const ONCHANGE = q.get('onchange') === '1', TIME = num('time', 8), SCALE = num('scale', 0);
+const SKINS = { compact: [400, 32], cartao: [360, 88], vinil: [380, 96], minimal: [360, 30] };
+const SKIN = SKINS[q.get('skin')] ? q.get('skin') : 'compact', [W, H] = SKINS[SKIN];
+const LOCKA = hex(q.get('accent') || q.get('color')), LOCKD = hex(q.get('dot') || q.get('color'));
 const NP = { id: 'np', title: q.get('nt') || 'Nothing Playing', artist: q.get('na') || 'Get the music started', dur: 0 };
 const DEF = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#2a2a2a"/><circle cx="5" cy="5" r="3" fill="#444"/></svg>');
 const $ = id => document.getElementById(id);
 const root = document.documentElement, B = document.body;
-const hex = v => /^[0-9a-f]{3,8}$/i.test(v || '') ? '#' + v : null;
+const css = (k, v) => v && root.style.setProperty(k, v);
 
-B.dataset.anim = q.get('anim') || 'fade';
-B.dataset.spin = q.get('spin') || '1'; B.dataset.bar = q.get('bar') || '1'; B.dataset.blur = q.get('blur') || '0';
-if (hex(q.get('bg'))) root.style.setProperty('--bg', hex(q.get('bg')));
-if (hex(q.get('text'))) root.style.setProperty('--text', hex(q.get('text')));
-if (hex(FIXED)) { root.style.setProperty('--accent', hex(FIXED)); root.style.setProperty('--dot', hex(FIXED)); }
+B.dataset.skin = SKIN; B.dataset.anim = q.get('anim') || 'fade'; B.dataset.blur = q.get('blur') || '0';
+B.dataset.spin = q.get('spin') || '1'; B.dataset.bar = q.get('bar') || '1'; B.dataset.disc = q.get('disc') || '1';
+css('--w', W + 'px'); css('--h', H + 'px');
+css('--bg', hex(q.get('bg'))); css('--text', hex(q.get('text'))); css('--track', hex(q.get('track')));
+css('--accent', LOCKA); css('--dot', LOCKD);
+if (q.get('radius')) css('--radius', num('radius', 8) + 'px');
+if (q.get('fs')) css('--fs', num('fs', 14) + 'px');
+
+const FONT = q.get('font') || 'Poppins';
+{ const base = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(FONT).replace(/%20/g, '+');
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + ':wght@400;700&display=swap';
+  l.onerror = () => { l.onerror = null; l.href = base + '&display=swap'; };   // fontes sem peso 700
+  l.onload = () => measure();
+  document.head.appendChild(l); css('--font', `'${FONT}',system-ui,sans-serif`); }
 
 function fitScale(){
-  const s = SCALE || Math.min(innerWidth * .9 / 400, innerHeight * .9 / 32);
-  $('scale').style.transform = `scale(${s})`;
+  $('scale').style.transform = `scale(${SCALE || Math.min(innerWidth * .9 / W, innerHeight * .9 / H)})`;
 }
 addEventListener('resize', fitScale); fitScale();
 
@@ -136,7 +157,7 @@ function apply(j){
     cur = {
       id: it.id || it.uri || it.name, title: it.name, dur: it.duration_ms,
       artist: it.artists ? it.artists.map(a => a.name).join(', ') : (it.show ? it.show.name : ''),
-      cover: imgs.length ? imgs[0].url : DEF            // faixa local não tem capa
+      cover: imgs.length ? imgs[0].url : DEF
     };
   } else cur = null;
   playing = !!j.is_playing; prog = j.progress_ms || 0; stamp = performance.now();
@@ -162,7 +183,7 @@ async function poll(){
 /* ---------- visual ---------- */
 let shownKey = '';
 function palette(img){
-  if (FIXED) return;
+  if (LOCKA && LOCKD) return;
   try {
     const c = document.createElement('canvas'); c.width = c.height = 16;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, 16, 16);
@@ -176,8 +197,8 @@ function palette(img){
       return { r, g, b, score: o.n * (.2 + (mx ? (mx - mn) / mx : 0)) * (.3 + mx / 255) };
     }).sort((a, b) => b.score - a.score);
     const p = L[0], s = L.find(o => Math.abs(o.r - p.r) + Math.abs(o.g - p.g) + Math.abs(o.b - p.b) > 120) || p;
-    root.style.setProperty('--accent', `rgb(${p.r|0},${p.g|0},${p.b|0})`);
-    root.style.setProperty('--dot', `rgb(${s.r|0},${s.g|0},${s.b|0})`);
+    if (!LOCKA) css('--accent', `rgb(${p.r|0},${p.g|0},${p.b|0})`);
+    if (!LOCKD) css('--dot', `rgb(${s.r|0},${s.g|0},${s.b|0})`);
   } catch {}
 }
 
@@ -197,15 +218,12 @@ function show(o){
   if (key === shownKey) return;
   shownKey = key;
   $('t').textContent = o.title; $('a').textContent = o.artist;
-  const url = o.cover || DEF;
-  const img = new Image(); img.crossOrigin = 'anonymous';
-  img.onload = () => palette(img);
-  img.src = url;
+  const url = o.cover || DEF, img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => palette(img); img.src = url;
   $('cover').style.backgroundImage = `url("${url}")`;
   $('bg').style.backgroundImage = `url("${url}")`;
   requestAnimationFrame(measure);
 }
-if (document.fonts) document.fonts.ready.then(measure);
 
 function visible(){
   const now = performance.now();
@@ -219,6 +237,7 @@ function visible(){
 }
 
 setInterval(() => {
+  if (DEMO && performance.now() - stamp > cur.dur) stamp = performance.now();
   if (err) show({ id: 'err', title: 'Sessão expirada', artist: 'Gere o link de novo', cover: DEF });
   else show(cur || NP);
   B.classList.toggle('on', visible());
@@ -229,7 +248,11 @@ setInterval(() => {
   } else $('fill').style.width = '0';
 }, 250);
 
-if (!CID) { B.classList.add('on'); show({ id: 'x', title: 'Faltam parâmetros', artist: 'Gere o link em setup.html', cover: DEF }); }
+if (DEMO) {   // prévia da página config.html: faixa de exemplo, sem Spotify
+  const g = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e89c5a"/><stop offset="1" stop-color="#5d00bb"/></linearGradient></defs><rect width="10" height="10" fill="url(#g)"/><circle cx="5" cy="5" r="2.2" fill="#fff" opacity=".35"/></svg>';
+  cur = { id: 'demo', title: "Sometimes You're The Hammer, Sometimes You're The Nail", artist: 'A Day To Remember', dur: 200000, cover: 'data:image/svg+xml,' + encodeURIComponent(g) };
+  playing = true; prog = 60000; stamp = performance.now(); shownUntil = stamp + TIME * 1000;
+} else if (!CID) { B.classList.add('on'); show({ id: 'x', title: 'Faltam parâmetros', artist: 'Gere o link em setup.html', cover: DEF }); }
 else poll();
 </script>
 </body>
