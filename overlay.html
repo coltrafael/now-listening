@@ -38,19 +38,32 @@
   #fill{display:block;height:100%;width:0;min-width:9px;border-radius:4px;background:var(--accent);transition:width .3s linear,background .6s}
   body[data-bar="0"] #prog,body[data-disc="0"] #disc{display:none}
 
+  #info{display:contents}
+  #a2{display:none}
+  #ms{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none}
   /* skin cartao e vinil: capa à esquerda, texto e barra à direita */
-  body[data-skin=cartao],body[data-skin=vinil]{--pad:10px}
-  body[data-skin=cartao] #row,body[data-skin=vinil] #row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"c t" "c p";column-gap:14px;row-gap:8px;align-content:center;padding:10px 16px 10px 10px}
+    body[data-skin=cartao] #row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"c t" "c p";column-gap:14px;row-gap:8px;align-content:center;padding:10px 16px 10px 10px}
   body[data-disc="0"] #row{grid-template-columns:1fr;grid-template-areas:"t" "p";padding-left:16px}
-  body[data-skin=cartao] #disc,body[data-skin=vinil] #disc{grid-area:c}
-  body[data-skin=cartao] #mq,body[data-skin=vinil] #mq{grid-area:t;align-self:end}
-  body[data-skin=cartao] #prog,body[data-skin=vinil] #prog{grid-area:p;width:100%;height:6px;align-self:start}
-  body[data-skin=cartao] #line,body[data-skin=vinil] #line{flex-direction:column;align-items:flex-start;gap:2px}
-  body[data-skin=cartao] #line>span:first-of-type,body[data-skin=vinil] #line>span:first-of-type{display:none}
-  body[data-skin=cartao] #t,body[data-skin=vinil] #t{font-size:1.2em}
-  body[data-skin=cartao] #a,body[data-skin=vinil] #a{opacity:.75}
+  body[data-skin=cartao] #disc{grid-area:c}
+  body[data-skin=cartao] #mq{grid-area:t;align-self:end}
+  body[data-skin=cartao] #prog{grid-area:p;width:100%;height:6px;align-self:start}
+  body[data-skin=cartao] #line{flex-direction:column;align-items:flex-start;gap:2px}
+  body[data-skin=cartao] #line>span:first-of-type{display:none}
+  body[data-skin=cartao] #t{font-size:1.2em}
+  body[data-skin=cartao] #a{opacity:.75}
   body[data-skin=cartao]{--cs:68px}
-  body[data-skin=vinil]{--cs:76px}
+  body[data-skin=vinil] #stage{justify-content:flex-start;padding-left:5%}
+  body[data-skin=vinil] #scale{transform-origin:left center}
+  body[data-skin=vinil] #bar{width:auto;height:auto;background:none;overflow:visible;border-radius:0}
+  body[data-skin=vinil] #bg{display:none}
+  body[data-skin=vinil] #row{display:flex;align-items:center;gap:12px;height:auto;padding:0}
+  body[data-skin=vinil] #disc{width:var(--cs,64px);height:var(--cs,64px)}
+  body[data-skin=vinil] #info{display:flex;flex-direction:column;gap:4px;box-sizing:content-box;width:var(--iw,140px);padding:10px 14px;background:var(--bg);border-radius:var(--radius);overflow:hidden}
+  body[data-skin=vinil] #mq{flex:none}
+  body[data-skin=vinil] #line>span{display:none}
+  body[data-skin=vinil] #t{font-size:1.2em}
+  body[data-skin=vinil] #a2{display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body[data-skin=vinil] #prog{width:100%;height:6px;margin-top:4px}
   body[data-skin=cartao] #disc{animation:none}
   body[data-skin=cartao] #cover{border-radius:12px;-webkit-mask-image:none;mask-image:none}
   body[data-skin=cartao] #dot{display:none}
@@ -75,9 +88,13 @@
     <div id="bg"></div>
     <div id="row">
       <div id="disc"><div id="cover"></div><i id="dot"></i></div>
-      <div id="mq"><p id="line"><b id="t"></b><span>•</span><span id="a"></span></p></div>
-      <div id="prog"><i id="fill"></i></div>
+      <div id="info">
+        <div id="mq"><p id="line"><b id="t"></b><span>•</span><span id="a"></span></p></div>
+        <div id="a2"></div>
+        <div id="prog"><i id="fill"></i></div>
+      </div>
     </div>
+    <span id="ms"></span>
   </div>
 </div></div>
 
@@ -93,7 +110,8 @@ const CID = q.get('c'), KEY = 'rt:' + CID, DEMO = q.get('demo') === '1';
 const POLL = Math.max(1, num('poll', 3)) * 1000;
 const HIDE = q.get('hide') !== '0', DELAY = num('delay', 3);
 const ONCHANGE = q.get('onchange') === '1', TIME = num('time', 8), SCALE = num('scale', 0);
-const SKINS = { compact: [400, 32], cartao: [360, 88], vinil: [380, 96], minimal: [360, 30] };
+const MINW = num('minw', 120), MAXW = num('maxw', 320);   // vinil: largura mínima/máxima da caixa
+const SKINS = { compact: [400, 32], cartao: [360, 88], vinil: [MAXW + 106, 72], minimal: [360, 30] };
 const SKIN = SKINS[q.get('skin')] ? q.get('skin') : 'compact', [W, H] = SKINS[SKIN];
 const LOCKA = hex(q.get('accent') || q.get('color')), LOCKD = hex(q.get('dot') || q.get('color'));
 const NP = { id: 'np', title: q.get('nt') || 'Nothing Playing', artist: q.get('na') || 'Get the music started', dur: 0 };
@@ -204,6 +222,10 @@ function palette(img){
 
 function measure(){
   const mq = $('mq'), p = $('line');
+  if (SKIN === 'vinil') {   // a caixa acompanha a largura do nome do artista
+    $('ms').textContent = $('a').textContent;
+    $('info').style.setProperty('--iw', Math.min(MAXW, Math.max(MINW, Math.ceil($('ms').offsetWidth))) + 'px');
+  }
   p.classList.remove('roll');
   const extra = p.scrollWidth - mq.clientWidth;
   if (extra > 0) {
@@ -211,13 +233,14 @@ function measure(){
     p.style.setProperty('--t', Math.max(6, extra / 30) + 's');
     p.classList.add('roll');
   }
+  if (SKIN === 'vinil') css('--cs', $('info').offsetHeight + 'px');   // disco com a altura da caixa
 }
 
 function show(o){
   const key = o.id + '|' + o.title;
   if (key === shownKey) return;
   shownKey = key;
-  $('t').textContent = o.title; $('a').textContent = o.artist;
+  $('t').textContent = o.title; $('a').textContent = o.artist; $('a2').textContent = o.artist;
   const url = o.cover || DEF, img = new Image(); img.crossOrigin = 'anonymous';
   img.onload = () => palette(img); img.src = url;
   $('cover').style.backgroundImage = `url("${url}")`;
