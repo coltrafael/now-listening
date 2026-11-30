@@ -238,7 +238,8 @@ function visible(){
 
 setInterval(() => {
   if (DEMO && performance.now() - stamp > cur.dur) stamp = performance.now();
-  if (err) show({ id: 'err', title: 'Sessão expirada', artist: 'Gere o link de novo', cover: DEF });
+  if (err === 'params') show({ id: 'x', title: 'Faltam parâmetros', artist: 'Gere o link em setup.html', cover: DEF });
+  else if (err) show({ id: 'err', title: 'Sessão expirada', artist: 'Gere o link de novo', cover: DEF });
   else show(cur || NP);
   B.classList.toggle('on', visible());
   $('disc').classList.toggle('still', !playing);
@@ -252,7 +253,7 @@ if (DEMO) {   // prévia da página config.html: faixa de exemplo, sem Spotify
   const g = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e89c5a"/><stop offset="1" stop-color="#5d00bb"/></linearGradient></defs><rect width="10" height="10" fill="url(#g)"/><circle cx="5" cy="5" r="2.2" fill="#fff" opacity=".35"/></svg>';
   cur = { id: 'demo', title: "Sometimes You're The Hammer, Sometimes You're The Nail", artist: 'A Day To Remember', dur: 200000, cover: 'data:image/svg+xml,' + encodeURIComponent(g) };
   playing = true; prog = 60000; stamp = performance.now(); shownUntil = stamp + TIME * 1000;
-} else if (!CID) { B.classList.add('on'); show({ id: 'x', title: 'Faltam parâmetros', artist: 'Gere o link em setup.html', cover: DEF }); }
+} else if (!CID) err = 'params';
 else poll();
 </script>
 </body>
